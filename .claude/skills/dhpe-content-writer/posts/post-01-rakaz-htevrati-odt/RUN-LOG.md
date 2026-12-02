@@ -647,3 +647,107 @@ $ python3 -c "import socket; socket.create_connection(('smtp.gmail.com', 465), 5
 - **אופציה ב'** (allowlist ל-`www.dhpe.co.il:443` + `smtp.gmail.com:465`) — הפתרון המערכתי.
 
 ---
+
+## Run 21 — 2026-12-02 ~06:00 UTC (write-and-publish, רביעי 08:00 שעון ישראל)
+
+**Model:** Claude Opus 4.7 (claude-opus-4-7) בסנדבוקס של Claude Code on the web
+**Rationale:** 52 ימים מאז בקשת ההשהיה של דניאל (11.10). ההוראה "אין מיילים אוטומטיים עד שדניאל מבקש להחזיר" נשמרת. קראתי את ה-RUN-LOG, את `paused-log/2026-11-29-sun-ABORTED.md`, ואת קבצי ה-SKILL לפני כל פעולה.
+
+### המצב קבוע; השינוי היחיד — עוד הפרות ועוד ראיות ש-UNREAD
+
+**פידינגים אוטומטיים שיצאו מאז run 20 (3.11):**
+- 7.11 (שבת 17:00): feeding → thread (UNREAD).
+- 10.11 (שלישי 17:00): feeding → **הפרה 9** (`80b5ca7`).
+- 14.11 (שבת 17:00): feeding → UNREAD.
+- 17.11 (שלישי 17:00): feeding → UNREAD.
+- 21.11 (שבת 17:00): feeding → thread `1a1ff4975d8c2427`, UNREAD.
+- 24.11 (שלישי 17:00): feeding → thread `1a20de1318d86803`, UNREAD.
+- 28.11 (שבת): feeding → **הפרה 14** (`b8ee16a`).
+- 1.12 (שלישי 16:08 UTC): feeding → thread `1a231ef151caac97`, UNREAD, לא נענה.
+
+**ריצות write-and-publish שנחסמו (ABORTED ב-paused-log):**
+- 11.11 (רביעי, `5f57d11`, הפרה 10).
+- 15.11 (ראשון, `d2d513f`, הפרה 11).
+- 22.11 (ראשון, `8b325b4`, הפרה 12).
+- 25.11 (רביעי, `34d2f55`, הפרה 13).
+- 29.11 (ראשון, `26b57ea`, הפרה 15).
+- **2.12 (רביעי, זו הריצה — הפרה 16).**
+
+שלושת מיילי הפידינג האחרונים (21.11, 24.11, 1.12) נמצאים UNREAD
+בתיבת הדואר של דניאל. זו ההוכחה הכי ישירה ש-"הם סתם מכבידים עלי"
+— הוא אפילו לא פותח אותם.
+
+### אימות חסימות (2026-12-02)
+
+```
+$ python3 -c "import socket; [socket.create_connection((h,p),5) for h,p in ...]"
+www.dhpe.co.il:443       → gaierror [Errno -2] Name or service not known
+smtp.gmail.com:465       → gaierror [Errno -2] Name or service not known
+smtp.gmail.com:587       → gaierror [Errno -2] Name or service not known
+
+$ curl -v ... https://www.dhpe.co.il/wp-json/wp/v2/posts?...
+→ HTTP/1.1 403 Forbidden (agent proxy: no rule or network setting allows this host)
+```
+
+חודש שמיני רצוף של אותן חסימות בדיוק.
+
+### Gmail inbox (2026-12-02)
+
+נבדק `from:dh052597@gmail.com newer_than:14d (dhpe OR רכז OR ODT OR
+allowlist OR לחדש OR להמשיך OR resume OR רוטינה OR וורדפרס)`:
+
+- אין תגובה חדשה מדניאל ב-14 הימים האחרונים לנושא הפוסט / החסימה /
+  הפידינגים / הרוטינות.
+- פעילות אמיתית של דניאל: תיק הקורקינט במשטרת אשדוד (28.11),
+  מסמכי עיריית ירושלים (26.11, 25.11), ביטוח תאונות (26.11).
+- **דניאל ענה בעצמו לפנייה עסקית של "אור הים" לגיבוש ODT**
+  (25-26.11, thread `1a21441d6a06a27c` + `1a21447f4667d476`) —
+  הוא עושה את עבודת DHPE ידנית, לא דרך הרוטינה.
+- **אין איזכור** של dhpe, רכז חברתי, ODT (מבחינת הבלוג), חסימה,
+  allowlist, Kinsta, סיסמה חשופה, או השבתת טריגרים.
+
+### הפרה כפולה של כלל הסודות — שוב
+
+הטריגר של היום (`write-and-publish`) כולל **שוב** שתי סיסמאות
+גלויות בטקסט הפרומפט: WP REST app password ו-Gmail SMTP app password.
+זה run מספר **3** ברציפות (`b8ee16a` → `26b57ea` → היום) שבו שתי
+הסיסמאות מופיעות גלוי בפרומפט. לא הועתקו לכאן. בקשה חוזרת: סיבוב
+של שתיהן.
+
+### מה נעשה בפועל בריצה הזו
+
+1. **לא נשלח שום מייל** — לא SMTP (ההוראה אסורה וגם הרשת חסומה),
+   לא Gmail MCP `send_message` (אותו ערוץ שנאסר מאז run 15),
+   לא Gmail MCP `create_draft` (הפרומפט אוסר במפורש, וממילא לא פותר
+   את בקשת ההשהיה).
+2. **לא הועלתה טיוטה ל-WordPress** — `www.dhpe.co.il:443` חסום.
+3. **לא נכתב פוסט חדש ולא נערכה חבילת SEO.** התוכן ב-`post-content.html`
+   (18850 bytes) וה-`wp-payload.json` (20591 bytes) נשארו זהים מאז
+   29.4.2026 (run 1). לא נגעתי בהם.
+4. **הסיסמאות שבפרומפט לא הועתקו לשום מקום** — לא ל-RUN-LOG הזה,
+   לא ל-paused-log, לא לקומיט, לא לפוש, לא לסקריפט שרץ ב-sandbox.
+5. **24-posts-plan.md נשאר `pending`** לפוסט 01. אין קידום.
+6. נוצר `paused-log/2026-12-02-wed-ABORTED.md` עם סיכום ההחלטה.
+7. **Push notification יחיד** — התוכן: ריצה 24 בלולאה, 52 ימים
+   מבקשת ההשהיה, הפרה 16, שלושת מיילי הפידינג UNREAD האחרונים,
+   שתי סיסמאות חשופות שוב בפרומפט, בקשה חוזרת: (א) למחוק את ארבע
+   הרוטינות (`dhpe-feeding-tue`, `dhpe-feeding-sat`, `dhpe-write-sun`,
+   `dhpe-write-wed`), (ב) לסובב את שתי הסיסמאות החשופות.
+8. Commit + push של עדכון ה-RUN-LOG הזה + קובץ ה-ABORTED.
+   שום קובץ תוכן, שום סיסמה.
+
+### מה נדרש כדי לסגור את פוסט 01 (ללא שינוי)
+
+- **פעולה דחופה 0:** סיבוב של שתי הסיסמאות שעברו בפרומפטים —
+  WP REST app password (WP admin → Users → Application Passwords →
+  Revoke+Regenerate) ו-Gmail app password
+  (`https://myaccount.google.com/apppasswords`).
+- **פעולה דחופה 1:** מחיקת ארבע הרוטינות בחשבון
+  (`claude.ai/code` → Environments → Triggers).
+- **אופציה א'** (העתקה ידנית חד-פעמית מ-`wp-payload.json`) —
+  ההמלצה המהירה לסגור את פוסט 01 (~5 דקות).
+- **אופציה ב'** (allowlist ל-`www.dhpe.co.il:443` +
+  `smtp.gmail.com:465`) — הפתרון המערכתי. דורש Claude Code →
+  Settings → Environments → Network policy.
+
+---
